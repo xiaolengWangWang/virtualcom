@@ -5,10 +5,13 @@ package vcom
 import (
 	"fmt"
 	"path/filepath"
+	"runtime"
 	"strconv"
 	"strings"
 	"syscall"
 	"unsafe"
+
+	"golang.org/x/sys/windows"
 )
 
 var (
@@ -84,6 +87,15 @@ func createNamedPipe(name string) (syscall.Handle, error) {
 	if err != nil {
 		return 0, err
 	}
+	user, err := windows.GetCurrentProcessToken().GetTokenUser()
+	if err != nil {
+		return 0, fmt.Errorf("获取当前用户 SID: %w", err)
+	}
+	sd, err := windows.SecurityDescriptorFromString("D:P(A;;GA;;;SY)(A;;GA;;;BA)(A;;GA;;;" + user.User.Sid.String() + ")")
+	if err != nil {
+		return 0, fmt.Errorf("构造管道访问控制: %w", err)
+	}
+	sa := windows.SecurityAttributes{Length: uint32(unsafe.Sizeof(windows.SecurityAttributes{})), SecurityDescriptor: sd}
 	r, _, e := procCreateNamedPipeW.Call(
 		uintptr(unsafe.Pointer(p)),
 		uintptr(pipeAccessDuplex|fileFlagOverlapped),
@@ -92,8 +104,10 @@ func createNamedPipe(name string) (syscall.Handle, error) {
 		uintptr(pipeBufferBytes),
 		uintptr(pipeBufferBytes),
 		0, // 默认超时
-		0, // 默认安全描述符:仅当前用户及管理员可访问
+		uintptr(unsafe.Pointer(&sa)), // 显式限制为当前用户、SYSTEM 和管理员
 	)
+	runtime.KeepAlive(sa)
+	runtime.KeepAlive(sd)
 	if h := syscall.Handle(r); h != syscall.InvalidHandle {
 		return h, nil
 	}
