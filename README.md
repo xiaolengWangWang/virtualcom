@@ -169,3 +169,13 @@ GUI 和 `run` 在启动时会自动清掉这类自家残留，不需要手工干
 ## 源码来源
 
 本仓库从 [CommBox](https://github.com/xiaolengWangWang/serial-tool) 的 `apps/windows/virtualcom` 独立提取，初始来源提交为 `de4e2b7`，当前版本为 `0.2.2`。源码、依赖和版本资源均位于本仓库内，可独立构建及测试。`tests/commbox-fixture` 是跨进程集成测试使用的端口提供程序。
+
+## 开源协议与署名说明
+
+本项目采用 [MIT License](LICENSE) 开源，版权归 **xiaolengWangWang** 所有。
+
+你可以自由使用、修改或分发本项目，但请务必：
+
+1. 保留 `LICENSE` 文件及原版权声明（`Copyright (c) 2026 xiaolengWangWang`）；
+2. 在衍生项目、二次开发或改名发布时，请在 README 或软件“关于”页面注明原项目出处：
+   `基于 [virtualcom](https://github.com/xiaolengWangWang/virtualcom) 修改`
